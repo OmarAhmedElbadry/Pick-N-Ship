@@ -1,30 +1,23 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:picknship/main.dart';
+import 'package:picknship/utils/currency.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('formatEgp', () {
+    test('formats a whole amount with the EGP prefix', () {
+      final text = formatEgp(80);
+      expect(text, contains('EGP'));
+      expect(text, contains('80'));
+      expect(text, isNot(contains('.')));
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('shows decimals when asked', () {
+      final text = formatEgp(48.5, decimalDigits: 2);
+      expect(text, contains('48.50'));
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('groups thousands', () {
+      expect(formatEgp(2380), contains('2,380'));
+    });
   });
 }
