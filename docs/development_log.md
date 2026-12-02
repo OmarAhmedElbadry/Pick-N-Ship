@@ -2,6 +2,15 @@
 
 One entry per change. Newest first.
 
+## 2026-12-02
+
+- Added `test/services/delivery_repository_test.dart`: eleven tests for the in-memory repository (create and duplicate ids, unknown ids, `byCustomer` ordering, `watch`, `assignRider`, `updateStatus`). The suite is 22/22 passing on Flutter 3.44.9.
+
+## 2026-12-01
+
+- Filled in the missing Nov 29 and Nov 30 entries in this log.
+- Added `lib/services/delivery_repository.dart`: the `DeliveryRepository` interface plus `InMemoryDeliveryRepository` for demo mode.
+
 ## 2026-11-30
 
 - Added `lib/models/delivery_order.dart`: a plain-Dart model for one courier job (pickup and drop-off stops, package size, speed, fee, rider, timestamps) with a guarded status flow.
@@ -22,10 +31,10 @@ One entry per change. Newest first.
 - The codebase began as a multi-shop delivery app. It is being reshaped into a courier app (pickup, drop-off, package, price, driver, tracking).
 - Stack stays as is: Flutter, Provider, go_router, Firebase, flutter_map.
 - Demo mode (`DEMO_MODE`, default true) uses bundled sample data. Anything that only works in demo mode is mock data and must stay labelled that way.
-- The courier side now has its data model (`DeliveryOrder`). Nothing is wired into a screen yet.
+- The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`, with an in-memory demo implementation and tests). Nothing is wired into a screen yet.
 
 ## Next
 
-- Repository interface for deliveries, with a labelled in-memory implementation and a Firestore one.
+- A Firestore implementation of `DeliveryRepository`, next to the in-memory one.
 - Align the theme palette with the reference screens.
 - Build the customer booking flow: pickup and drop-off, contacts, package, speed, review, confirm.
