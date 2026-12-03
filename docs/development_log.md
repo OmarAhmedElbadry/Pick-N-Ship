@@ -2,6 +2,10 @@
 
 One entry per change. Newest first.
 
+## 2026-12-03
+
+- Added `lib/services/firestore_delivery_repository.dart`: the Firestore implementation of `DeliveryRepository`, storing each delivery as a `/deliveries/{id}` document with the same map shape as the in-memory store. No tests here, because it needs a live Firebase project; the file header lists the composite index and security rules the project still needs.
+
 ## 2026-12-02
 
 - Added `test/services/delivery_repository_test.dart`: eleven tests for the in-memory repository (create and duplicate ids, unknown ids, `byCustomer` ordering, `watch`, `assignRider`, `updateStatus`). The suite is 22/22 passing on Flutter 3.44.9.
@@ -31,10 +35,10 @@ One entry per change. Newest first.
 - The codebase began as a multi-shop delivery app. It is being reshaped into a courier app (pickup, drop-off, package, price, driver, tracking).
 - Stack stays as is: Flutter, Provider, go_router, Firebase, flutter_map.
 - Demo mode (`DEMO_MODE`, default true) uses bundled sample data. Anything that only works in demo mode is mock data and must stay labelled that way.
-- The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`, with an in-memory demo implementation and tests). Nothing is wired into a screen yet.
+- The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`), with a tested in-memory demo implementation and an untested Firestore one. Nothing is wired into a screen yet.
 
 ## Next
 
-- A Firestore implementation of `DeliveryRepository`, next to the in-memory one.
+- Wire the repository in: demo mode uses the in-memory store, otherwise Firestore, and the screen says which one it is using.
 - Align the theme palette with the reference screens.
 - Build the customer booking flow: pickup and drop-off, contacts, package, speed, review, confirm.
