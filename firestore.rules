@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Firestore rules for the courier side.
+//
+// One collection: /deliveries/{deliveryId}. A delivery belongs to the
+// customer who booked it and, once a driver accepts, is readable by that
+// driver. Nothing here is live yet: the app still runs on the in-memory
+// demo store, and these rules exist so the Firestore implementation can be
+// tested before anything points at a real project.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Fields are read through get() so a document written by an older
+    // version of the app denies cleanly instead of erroring.
+    function current(name) {
+      return resource.data.get(name, null);
+    }
+
+    function incoming(name) {
+      return request.resource.data.get(name, null);
+    }
+
+    function unchanged(name) {
+      return incoming(name) == current(name);
+    }
+
+    match /deliveries/{deliveryId} {
+      // Read: the customer who booked it, or the driver carrying it.
+      allow read: if signedIn() && (
+        current('customerId') == request.auth.uid
+        || current('riderId') == request.auth.uid
+      );
+
+      // Create: only for yourself, with no driver attached, and before the
+      // parcel is moving.
+      allow create: if signedIn()
+        && incoming('customerId') == request.auth.uid
+        && incoming('riderId') == null
+        && incoming('status') in ['draft', 'searching'];
+
+      // Update, three separate cases:
+      //   1. the customer editing a booking no driver has taken yet;
+      //   2. a driver accepting a job that is still searching;
+      //   3. the assigned driver moving the parcel along.
+      //
+      // The fee is still written by the app, so case 1 can change it. That
+      // is fine while nothing is charged through Firestore; pricing has to
+      // move server-side before the fee means money.
+      allow update: if signedIn() && (
+        (
+          current('customerId') == request.auth.uid
+          && unchanged('customerId')
+          && unchanged('riderId')
+          && current('status') in ['draft', 'searching']
+          && incoming('status') in ['draft', 'searching', 'cancelled']
+        )
+        || (
+          current('riderId') == null
+          && current('status') == 'searching'
+          && incoming('riderId') == request.auth.uid
+          && incoming('status') == 'assigned'
+          && unchanged('customerId')
+        )
+        || (
+          current('riderId') == request.auth.uid
+          && unchanged('riderId')
+          && unchanged('customerId')
+          && incoming('status') in ['pickedUp', 'inTransit', 'delivered', 'cancelled']
+        )
+      );
+
+      // Deleting would erase the record of a paid job, so it is closed here.
+      // A cancelled delivery stays readable instead.
+      allow delete: if false;
+    }
+  }
+}
