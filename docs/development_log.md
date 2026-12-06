@@ -2,6 +2,16 @@
 
 One entry per change. Newest first.
 
+## 2026-12-05
+
+- Added `firebase.json` (points Firestore at the committed rules and indexes, emulator UI off) and `firestore.indexes.json` (the composite index the customer query needs: customerId ascending, createdAt descending).
+- A fresh clone boots the emulator from that config and the rules tests run 19/19. The emulator does not enforce indexes, so the index is checked against the query by reading, not by a test.
+
+## 2026-12-04
+
+- Added `firestore.rules`: a delivery is readable by the customer who booked it and by the driver carrying it, only the customer can create one (for themselves, with no driver, before it moves), a driver can accept a searching job, the assigned driver can move it along, and deletes are closed.
+- Added `test/firestore/rules.test.js`: nineteen checks against the local emulator with four synthetic users, covering both the allowed and the refused cases.
+
 ## 2026-12-03
 
 - Added `lib/services/firestore_delivery_repository.dart`: the Firestore implementation of `DeliveryRepository`, storing each delivery as a `/deliveries/{id}` document with the same map shape as the in-memory store. No tests here, because it needs a live Firebase project; the file header lists the composite index and security rules the project still needs.
@@ -35,10 +45,9 @@ One entry per change. Newest first.
 - The codebase began as a multi-shop delivery app. It is being reshaped into a courier app (pickup, drop-off, package, price, driver, tracking).
 - Stack stays as is: Flutter, Provider, go_router, Firebase, flutter_map.
 - Demo mode (`DEMO_MODE`, default true) uses bundled sample data. Anything that only works in demo mode is mock data and must stay labelled that way.
-- The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`), with a tested in-memory demo implementation and an untested Firestore one. Nothing is wired into a screen yet.
+- The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`), with a tested in-memory demo implementation and an untested Firestore one. Firestore rules, config and their emulator tests are in place; nothing is wired into a screen yet and nothing points at a real project.
 
 ## Next
 
-- Wire the repository in: demo mode uses the in-memory store, otherwise Firestore, and the screen says which one it is using.
+- The booking flow screens on demo data: pickup and drop-off, contacts, package, speed, review, confirm.
 - Align the theme palette with the reference screens.
-- Build the customer booking flow: pickup and drop-off, contacts, package, speed, review, confirm.
