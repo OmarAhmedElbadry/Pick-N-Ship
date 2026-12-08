@@ -2,6 +2,21 @@
 
 One entry per change. Newest first.
 
+## 2026-12-08
+
+- Added `lib/screens/customer/booking_dropoff_screen.dart`: the drop-off step, with the address, the person receiving the parcel, a phone number and notes for the driver, plus a summary of the pickup saved in the previous step so a wrong address is caught early.
+- The screen refuses to continue without a drop-off address and saves a `DeliveryStop` into `BookingDraftProvider`. Nothing leaves the device: the demo store is still the only storage the screens touch.
+
+## 2026-12-07
+
+- Added `test/providers/booking_draft_provider_test.dart`: eight tests for the draft order (empty start, pickup and drop-off, readiness and missing steps, package and speed, reset, and the guarded `toDeliveryOrder`). The suite is 30/30 passing on Flutter 3.44.9.
+- Added `lib/screens/customer/booking_pickup_screen.dart`: the first booking screen (pickup address, who hands the parcel over, a phone number, notes), writing a `DeliveryStop` into `BookingDraftProvider` and saying on screen that the booking stays on the device in demo mode.
+
+## 2026-12-06
+
+- Added `lib/providers/booking_draft_provider.dart`: holds the booking being filled in (pickup, drop-off, package, speed, scheduled time) and turns it into a `DeliveryOrder` once both stops are there.
+- Filled in the missing Dec 3, Dec 4 and Dec 5 entries in this log.
+
 ## 2026-12-05
 
 - Added `firebase.json` (points Firestore at the committed rules and indexes, emulator UI off) and `firestore.indexes.json` (the composite index the customer query needs: customerId ascending, createdAt descending).
@@ -45,9 +60,11 @@ One entry per change. Newest first.
 - The codebase began as a multi-shop delivery app. It is being reshaped into a courier app (pickup, drop-off, package, price, driver, tracking).
 - Stack stays as is: Flutter, Provider, go_router, Firebase, flutter_map.
 - Demo mode (`DEMO_MODE`, default true) uses bundled sample data. Anything that only works in demo mode is mock data and must stay labelled that way.
-- The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`), with a tested in-memory demo implementation and an untested Firestore one. Firestore rules, config and their emulator tests are in place; nothing is wired into a screen yet and nothing points at a real project.
+- The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`), with a tested in-memory demo implementation and an untested Firestore one. Firestore rules, config and their emulator tests are in place; nothing points at a real project.
+- The booking flow has started: a draft provider with tests, and the pickup and drop-off screens. Both screens write to the in-memory draft only.
 
 ## Next
 
-- The booking flow screens on demo data: pickup and drop-off, contacts, package, speed, review, confirm.
+- The rest of the booking flow on demo data: package and speed, then a review screen showing the draft order and its price.
+- Wire the flow into go_router and cover it with a widget test.
 - Align the theme palette with the reference screens.
