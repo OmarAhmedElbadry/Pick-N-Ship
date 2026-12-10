@@ -26,6 +26,32 @@ void main() {
       expect(draft.dropoff, isNull);
     });
 
+import 'package:picknship/models/delivery_order.dart';
+import 'package:picknship/providers/booking_draft_provider.dart';
+
+const pickup = DeliveryStop(
+  address: '12 El Geish St, Suez',
+  contactName: 'Omar',
+  contactPhone: '01000000000',
+);
+
+const dropoff = DeliveryStop(
+  address: '5 Corniche El Nil, Cairo',
+  contactName: 'Mona',
+  contactPhone: '01111111111',
+);
+
+void main() {
+  group('an empty draft', () {
+    test('is not ready and asks for both stops', () {
+      final draft = BookingDraftProvider();
+
+      expect(draft.isReady, isFalse);
+      expect(draft.missingSteps, [BookingStep.pickup, BookingStep.dropoff]);
+      expect(draft.pickup, isNull);
+      expect(draft.dropoff, isNull);
+    });
+
     test('refuses to build an order', () {
       final draft = BookingDraftProvider();
 
@@ -127,6 +153,43 @@ void main() {
       expect(draft.packageSize, PackageSize.small);
       expect(draft.packageDescription, '');
       expect(draft.speed, DeliverySpeed.standard);
+      expect(draft.scheduledFor, isNull);
+    });
+  });
+  group('package, speed and time', () {
+    test('changing the description keeps the size', () {
+      final draft = BookingDraftProvider()
+        ..setPackage(size: PackageSize.medium)
+        ..setPackage(description: 'Two books');
+
+      expect(draft.packageSize, PackageSize.medium);
+      expect(draft.packageDescription, 'Two books');
+    });
+
+    test('changing the size keeps the description', () {
+      final draft = BookingDraftProvider()
+        ..setPackage(size: PackageSize.medium, description: 'Two books')
+        ..setPackage(size: PackageSize.large);
+
+      expect(draft.packageSize, PackageSize.large);
+      expect(draft.packageDescription, 'Two books');
+    });
+
+    test('switches between standard and express', () {
+      final draft = BookingDraftProvider();
+
+      expect(draft.speed, DeliverySpeed.standard);
+      draft.setSpeed(DeliverySpeed.express);
+      expect(draft.speed, DeliverySpeed.express);
+      draft.setSpeed(DeliverySpeed.standard);
+      expect(draft.speed, DeliverySpeed.standard);
+    });
+
+    test('can book for later and go back to now', () {
+      final draft = BookingDraftProvider()..setScheduledFor(DateTime(2026, 12, 12, 9));
+      expect(draft.scheduledFor, DateTime(2026, 12, 12, 9));
+
+      draft.setScheduledFor(null);
       expect(draft.scheduledFor, isNull);
     });
   });
