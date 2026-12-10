@@ -26,32 +26,6 @@ void main() {
       expect(draft.dropoff, isNull);
     });
 
-import 'package:picknship/models/delivery_order.dart';
-import 'package:picknship/providers/booking_draft_provider.dart';
-
-const pickup = DeliveryStop(
-  address: '12 El Geish St, Suez',
-  contactName: 'Omar',
-  contactPhone: '01000000000',
-);
-
-const dropoff = DeliveryStop(
-  address: '5 Corniche El Nil, Cairo',
-  contactName: 'Mona',
-  contactPhone: '01111111111',
-);
-
-void main() {
-  group('an empty draft', () {
-    test('is not ready and asks for both stops', () {
-      final draft = BookingDraftProvider();
-
-      expect(draft.isReady, isFalse);
-      expect(draft.missingSteps, [BookingStep.pickup, BookingStep.dropoff]);
-      expect(draft.pickup, isNull);
-      expect(draft.dropoff, isNull);
-    });
-
     test('refuses to build an order', () {
       final draft = BookingDraftProvider();
 
