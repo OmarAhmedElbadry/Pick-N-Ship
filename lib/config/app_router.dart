@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../models/shop_model.dart';
+import '../providers/booking_draft_provider.dart';
 import '../screens/splash_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -13,6 +15,11 @@ import '../screens/customer/cart_screen.dart';
 import '../screens/customer/checkout_screen.dart';
 import '../screens/customer/order_confirmation_screen.dart';
 import '../screens/customer/order_history_screen.dart';
+import '../screens/customer/booking_pickup_screen.dart';
+import '../screens/customer/booking_dropoff_screen.dart';
+import '../screens/customer/booking_package_screen.dart';
+import '../screens/customer/booking_speed_screen.dart';
+import '../screens/customer/booking_review_screen.dart';
 import '../screens/rider/rider_home_screen.dart';
 import '../screens/customer/order_tracking_screen.dart';
 import '../screens/admin/admin_dashboard.dart';
@@ -35,6 +42,43 @@ class AppRouter {
   static const orderTracking = '/track';
   static const adminDashboard = '/admin-dashboard';
   static const profile = '/profile';
+
+  // Courier booking flow: pickup -> drop-off -> parcel -> speed -> review.
+  static const bookingPickup = '/booking';
+  static const bookingDropoff = '/booking/drop-off';
+  static const bookingPackage = '/booking/parcel';
+  static const bookingSpeed = '/booking/speed';
+  static const bookingReview = '/booking/review';
+
+  // One in-memory draft is shared by all pages in the booking navigator.
+  static final ShellRoute bookingFlow = ShellRoute(
+    builder: (_, _, child) => ChangeNotifierProvider(
+      create: (_) => BookingDraftProvider(),
+      child: child,
+    ),
+    routes: [
+      GoRoute(
+        path: bookingPickup,
+        pageBuilder: (_, state) => _page(state, const BookingPickupScreen()),
+      ),
+      GoRoute(
+        path: bookingDropoff,
+        pageBuilder: (_, state) => _page(state, const BookingDropoffScreen()),
+      ),
+      GoRoute(
+        path: bookingPackage,
+        pageBuilder: (_, state) => _page(state, const BookingPackageScreen()),
+      ),
+      GoRoute(
+        path: bookingSpeed,
+        pageBuilder: (_, state) => _page(state, const BookingSpeedScreen()),
+      ),
+      GoRoute(
+        path: bookingReview,
+        pageBuilder: (_, state) => _page(state, const BookingReviewScreen()),
+      ),
+    ],
+  );
 
   static final GoRouter router = GoRouter(
     initialLocation: splash,
@@ -92,6 +136,7 @@ class AppRouter {
           OrderTrackingScreen(orderId: state.pathParameters['orderId']!),
         ),
       ),
+      bookingFlow,
       StatefulShellRoute.indexedStack(
         builder: (_, state, shell) =>
             CustomerNavigationShell(navigationShell: shell),
