@@ -48,6 +48,39 @@ void main() {
     expect(find.text('Review'), findsOneWidget);
   });
 
+  testWidgets('saving a valid pickup opens drop-off and keeps the draft', (
+    tester,
+  ) async {
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    final savePickup = find.widgetWithText(ElevatedButton, 'Save pickup');
+    final pickupAddress = find.widgetWithText(TextField, 'Pickup address');
+    await tester.ensureVisible(savePickup);
+    await tester.tap(savePickup);
+    await tester.pumpAndSettle();
+    expect(find.text('Add the pickup address first'), findsOneWidget);
+    expect(find.byType(BookingDropoffScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(pickupAddress);
+    await tester.enterText(pickupAddress, '12 Abbas St, Heliopolis');
+    await tester.ensureVisible(savePickup);
+    await tester.tap(savePickup);
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingDropoffScreen), findsOneWidget);
+    expect(find.text('12 Abbas St, Heliopolis'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingPickupScreen), findsOneWidget);
+    final field = tester.widget<TextField>(pickupAddress);
+    expect(field.controller!.text, '12 Abbas St, Heliopolis');
+  });
+
   testWidgets('the review step reads the draft from the provider', (
     tester,
   ) async {
