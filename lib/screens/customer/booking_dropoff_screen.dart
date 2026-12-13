@@ -12,8 +12,10 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/app_router.dart';
 import '../../config/app_theme.dart';
 import '../../models/delivery_order.dart';
 import '../../providers/booking_draft_provider.dart';
@@ -78,9 +80,8 @@ class _BookingDropoffScreenState extends State<BookingDropoffScreen> {
       ),
     );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Drop-off saved. The parcel comes next.')),
-    );
+    FocusScope.of(context).unfocus();
+    context.push(AppRouter.bookingPackage);
   }
 
   @override
