@@ -81,6 +81,60 @@ void main() {
     expect(field.controller!.text, '12 Abbas St, Heliopolis');
   });
 
+  testWidgets('saving drop-off opens Parcel and keeps the draft', (
+    tester,
+  ) async {
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    final draft = tester
+        .element(find.byType(BookingPickupScreen))
+        .read<BookingDraftProvider>();
+    draft.setPickup(const DeliveryStop(address: '12 Abbas St, Heliopolis'));
+    router.push(AppRouter.bookingDropoff);
+    await tester.pumpAndSettle();
+
+    final saveDropoff = find.widgetWithText(ElevatedButton, 'Save drop-off');
+    final fields = find.byType(Scrollable).first;
+    final address = find.widgetWithText(TextField, 'Drop-off address');
+    await tester.scrollUntilVisible(
+      saveDropoff.hitTestable(),
+      200,
+      scrollable: fields,
+    );
+    await tester.tap(saveDropoff);
+    await tester.pumpAndSettle();
+    expect(find.text('Add the drop-off address first'), findsOneWidget);
+    expect(find.byType(BookingPackageScreen), findsNothing);
+    expect(draft.dropoff, isNull);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(address);
+    await tester.enterText(address, '  4 Talaat Harb, Downtown  ');
+    await tester.scrollUntilVisible(
+      saveDropoff.hitTestable(),
+      200,
+      scrollable: fields,
+    );
+    await tester.tap(saveDropoff);
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingPackageScreen), findsOneWidget);
+    expect(find.text('12 Abbas St, Heliopolis'), findsOneWidget);
+    expect(find.text('4 Talaat Harb, Downtown'), findsOneWidget);
+    expect(draft.dropoff?.address, '4 Talaat Harb, Downtown');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingDropoffScreen), findsOneWidget);
+    expect(
+      tester.widget<TextField>(address).controller!.text.trim(),
+      '4 Talaat Harb, Downtown',
+    );
+  });
+
   testWidgets('the review step reads the draft from the provider', (
     tester,
   ) async {
