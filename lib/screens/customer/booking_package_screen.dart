@@ -6,13 +6,16 @@
 ///
 /// Size is what the price bracket will be built on later, so the cards
 /// say what fits instead of just small/medium/large. The answer is kept
-/// in BookingDraftProvider; nothing is saved or sent from here.
+/// in BookingDraftProvider and a valid save moves on to the speed step;
+/// nothing is saved or sent from here.
 /// ============================================================
 library;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/app_router.dart';
 import '../../config/app_theme.dart';
 import '../../models/delivery_order.dart';
 import '../../providers/booking_draft_provider.dart';
@@ -56,9 +59,8 @@ class _BookingPackageScreenState extends State<BookingPackageScreen> {
       description: _descriptionController.text.trim(),
     );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Parcel saved. Pick a speed next.')),
-    );
+    FocusScope.of(context).unfocus();
+    context.push(AppRouter.bookingSpeed);
   }
 
   @override
