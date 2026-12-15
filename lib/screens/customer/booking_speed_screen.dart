@@ -5,14 +5,16 @@
 ///
 /// Speed is one of the things the price will depend on, so the cards say
 /// what each one means in hours instead of leaving the customer to guess.
-/// The choice is kept in BookingDraftProvider; the price itself is shown
-/// on the review step, which does not exist yet.
+/// The choice is kept in BookingDraftProvider and a valid save moves on to
+/// the review step, which shows the whole booking before anything exists.
 /// ============================================================
 library;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/app_router.dart';
 import '../../config/app_theme.dart';
 import '../../models/delivery_order.dart';
 import '../../providers/booking_draft_provider.dart';
@@ -44,9 +46,8 @@ class _BookingSpeedScreenState extends State<BookingSpeedScreen> {
 
     draft.setSpeed(_speed);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Speed saved. Review comes next.')),
-    );
+    FocusScope.of(context).unfocus();
+    context.push(AppRouter.bookingReview);
   }
 
   @override
