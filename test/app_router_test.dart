@@ -188,6 +188,50 @@ void main() {
     );
   });
 
+  testWidgets('saving the speed opens Review with the whole booking', (
+    tester,
+  ) async {
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    final draft = tester
+        .element(find.byType(BookingPickupScreen))
+        .read<BookingDraftProvider>();
+    draft.setPickup(const DeliveryStop(address: '12 Abbas St, Heliopolis'));
+    draft.setDropoff(const DeliveryStop(address: '4 Talaat Harb, Downtown'));
+    draft.setPackage(size: PackageSize.medium, description: 'Birthday gift');
+    router.push(AppRouter.bookingSpeed);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Express'));
+    await tester.pumpAndSettle();
+
+    final saveSpeed = find.widgetWithText(ElevatedButton, 'Save speed');
+    final fields = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      saveSpeed.hitTestable(),
+      200,
+      scrollable: fields,
+    );
+    await tester.tap(saveSpeed);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BookingReviewScreen), findsOneWidget);
+    expect(find.text('12 Abbas St, Heliopolis'), findsOneWidget);
+    expect(find.text('4 Talaat Harb, Downtown'), findsOneWidget);
+    expect(find.text('Medium, up to 10 kg'), findsOneWidget);
+    expect(find.text('Birthday gift'), findsOneWidget);
+    expect(find.text('Express, within 90 minutes'), findsOneWidget);
+    expect(draft.speed, DeliverySpeed.express);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingSpeedScreen), findsOneWidget);
+    expect(draft.speed, DeliverySpeed.express);
+  });
+
   testWidgets('the review step reads the draft from the provider', (
     tester,
   ) async {
