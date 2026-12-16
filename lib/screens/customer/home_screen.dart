@@ -200,6 +200,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             SliverPadding(
+              padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+              sliver: SliverToBoxAdapter(child: _courierDemoCard(context)),
+            ),
+            SliverPadding(
               padding: const EdgeInsets.fromLTRB(22, 27, 22, 13),
               sliver: SliverToBoxAdapter(
                 child: _sectionHeader(context, 'Browse categories'),
@@ -334,6 +338,57 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
               ),
             ),
+    );
+  }
+
+  // Demo entry into the courier booking flow. It only opens the booking
+  // screens, whose draft stays in memory on this device.
+  Widget _courierDemoCard(BuildContext context) {
+    return InkWell(
+      onTap: () => context.push(AppRouter.bookingPickup),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppTheme.primaryColor,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Row(
+          children: [
+            Icon(
+              Icons.local_shipping_outlined,
+              color: Colors.white,
+              size: 26,
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Send a parcel',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Courier booking demo, from pickup to review',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: Colors.white70,
+              size: 16,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
