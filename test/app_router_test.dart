@@ -11,6 +11,11 @@ import 'package:picknship/screens/customer/booking_dropoff_screen.dart';
 import 'package:picknship/screens/customer/booking_package_screen.dart';
 import 'package:picknship/screens/customer/booking_speed_screen.dart';
 import 'package:picknship/screens/customer/booking_review_screen.dart';
+import 'package:picknship/screens/customer/home_screen.dart';
+import 'package:picknship/providers/auth_provider.dart';
+import 'package:picknship/providers/cart_provider.dart';
+import 'package:picknship/providers/order_provider.dart';
+import 'package:picknship/providers/shop_provider.dart';
 
 void main() {
   GoRouter buildRouter() => GoRouter(
@@ -230,6 +235,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BookingSpeedScreen), findsOneWidget);
     expect(draft.speed, DeliverySpeed.express);
+  });
+
+  testWidgets('the home entry walks the whole booking flow to Review', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: AppRouter.home,
+      routes: [
+        GoRoute(
+          path: AppRouter.home,
+          builder: (_, _) => const HomeScreen(),
+        ),
+        AppRouter.bookingFlow,
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
+          ChangeNotifierProvider(create: (_) => ShopProvider()),
+          ChangeNotifierProvider(create: (_) => CartProvider()),
+          ChangeNotifierProvider(create: (_) => OrderProvider()),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final entry = find.text('Send a parcel');
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingPickupScreen), findsOneWidget);
+
+    final pickupAddress = find.widgetWithText(TextField, 'Pickup address');
+    await tester.ensureVisible(pickupAddress);
+    await tester.enterText(pickupAddress, '12 Abbas St, Heliopolis');
+    final savePickup = find.widgetWithText(ElevatedButton, 'Save pickup');
+    await tester.ensureVisible(savePickup);
+    await tester.tap(savePickup);
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingDropoffScreen), findsOneWidget);
+
+    final dropoffAddress = find.widgetWithText(TextField, 'Drop-off address');
+    await tester.ensureVisible(dropoffAddress);
+    await tester.enterText(dropoffAddress, '4 Talaat Harb, Downtown');
+    final saveDropoff = find.widgetWithText(ElevatedButton, 'Save drop-off');
+    final dropoffScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      saveDropoff.hitTestable(),
+      200,
+      scrollable: dropoffScroll,
+    );
+    await tester.tap(saveDropoff);
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingPackageScreen), findsOneWidget);
+
+    final saveParcel = find.widgetWithText(ElevatedButton, 'Save parcel');
+    final parcelScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      saveParcel.hitTestable(),
+      200,
+      scrollable: parcelScroll,
+    );
+    await tester.tap(saveParcel);
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingSpeedScreen), findsOneWidget);
+
+    final saveSpeed = find.widgetWithText(ElevatedButton, 'Save speed');
+    final speedScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      saveSpeed.hitTestable(),
+      200,
+      scrollable: speedScroll,
+    );
+    await tester.tap(saveSpeed);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BookingReviewScreen), findsOneWidget);
+    expect(find.text('12 Abbas St, Heliopolis'), findsOneWidget);
+    expect(find.text('4 Talaat Harb, Downtown'), findsOneWidget);
+    expect(find.text('Small, up to 2 kg'), findsOneWidget);
+    expect(find.text('Standard, same day'), findsOneWidget);
   });
 
   testWidgets('the review step reads the draft from the provider', (
