@@ -2,6 +2,40 @@
 
 One entry per change. Newest first.
 
+## 2026-12-16
+
+- Added the "Send a parcel" demo card to customer Home. It opens Pickup without creating a delivery.
+- Added a widget test that starts at Home, taps through all five steps, and checks both addresses, the parcel size and the speed on Review. The Flutter suite passed 41/41.
+
+## 2026-12-15
+
+- Saving the delivery speed now opens Review. A widget test checks that the chosen speed and the earlier booking details appear there, and that Back returns to Speed with the choice intact.
+
+## 2026-12-14
+
+- Saving the parcel now opens Speed with a summary of its size and destination. A widget test covers the transition, description trimming, and going back to Parcel.
+
+## 2026-12-13
+
+- Saving a valid drop-off now opens Parcel. A widget test checks that a blank address is refused, both addresses appear on Parcel, and Back keeps the drop-off address.
+
+## 2026-12-12
+
+- Saving a valid pickup now opens Drop-off. A widget test covers the missing-address guard and going back without losing the pickup address.
+
+## 2026-12-11
+
+- Registered Pickup, Drop-off, Parcel, Speed, and Review in go_router. The booking shell gives the five steps one shared in-memory draft. Added widget coverage for the routes and the shared draft.
+
+## 2026-12-10
+
+- Added Review, a read-only summary of the draft. Pricing is not wired, and the confirmation button is disabled.
+- Extended the draft tests for parcel, speed, and scheduled time, then restored the complete test file after an incomplete edit.
+
+## 2026-12-09
+
+- Added Parcel and Speed. Parcel captures the size and optional description; Speed offers Standard and Express. The new screens work with the in-memory draft.
+
 ## 2026-12-08
 
 - Added `lib/screens/customer/booking_dropoff_screen.dart`: the drop-off step, with the address, the person receiving the parcel, a phone number and notes for the driver, plus a summary of the pickup saved in the previous step so a wrong address is caught early.
@@ -61,10 +95,9 @@ One entry per change. Newest first.
 - Stack stays as is: Flutter, Provider, go_router, Firebase, flutter_map.
 - Demo mode (`DEMO_MODE`, default true) uses bundled sample data. Anything that only works in demo mode is mock data and must stay labelled that way.
 - The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`), with a tested in-memory demo implementation and an untested Firestore one. Firestore rules, config and their emulator tests are in place; nothing points at a real project.
-- The booking flow has started: a draft provider with tests, and the pickup and drop-off screens. Both screens write to the in-memory draft only.
+- The demo booking flow is reachable from Home and runs from Pickup through Review. Booking data lives in the in-memory draft; no booking is created and no driver is contacted.
 
 ## Next
 
-- The rest of the booking flow on demo data: package and speed, then a review screen showing the draft order and its price.
-- Wire the flow into go_router and cover it with a widget test.
+- Show a demo price on Review, then add a confirmation step that uses only the in-memory demo store. Keep production Firestore and deployment out of this flow.
 - Align the theme palette with the reference screens.
