@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../utils/currency.dart';
 import '../../config/app_router.dart';
 import '../../config/app_theme.dart';
+import '../../config/demo_data.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/order_provider.dart';
@@ -199,10 +200,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
-              sliver: SliverToBoxAdapter(child: _courierDemoCard(context)),
-            ),
+            if (DemoData.isDemoMode)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+                sliver: SliverToBoxAdapter(child: _courierDemoCard(context)),
+              ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(22, 27, 22, 13),
               sliver: SliverToBoxAdapter(
