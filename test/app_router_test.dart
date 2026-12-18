@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:picknship/config/app_router.dart';
+import 'package:picknship/config/demo_data.dart';
 import 'package:picknship/models/delivery_order.dart';
 import 'package:picknship/providers/booking_draft_provider.dart';
 import 'package:picknship/screens/customer/booking_pickup_screen.dart';
@@ -237,6 +238,32 @@ void main() {
     expect(draft.speed, DeliverySpeed.express);
   });
 
+  testWidgets('the courier demo entry is hidden outside demo mode', (
+    tester,
+  ) async {
+    final previousMode = DemoData.isDemoMode;
+    DemoData.isDemoMode = false;
+    addTearDown(() => DemoData.isDemoMode = previousMode);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
+          ChangeNotifierProvider<ShopProvider>(
+            create: (_) => _OfflineShopProvider(),
+          ),
+          ChangeNotifierProvider(create: (_) => CartProvider()),
+          ChangeNotifierProvider(create: (_) => OrderProvider()),
+        ],
+        child: const MaterialApp(home: HomeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Browse categories'), findsOneWidget);
+    expect(find.text('Send a parcel'), findsNothing);
+  });
+
   testWidgets('the home entry walks the whole booking flow to Review', (
     tester,
   ) async {
@@ -343,4 +370,10 @@ void main() {
     expect(find.text('12 Abbas St, Heliopolis'), findsOneWidget);
     expect(find.text('4 Talaat Harb, Downtown'), findsOneWidget);
   });
+}
+
+// The non-demo Home test must not run the ordinary Firestore shop query.
+class _OfflineShopProvider extends ShopProvider {
+  @override
+  Future<void> loadShops() async {}
 }
