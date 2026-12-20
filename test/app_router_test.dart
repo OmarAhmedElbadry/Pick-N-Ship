@@ -350,6 +350,63 @@ void main() {
     expect(find.text('Standard, same day'), findsOneWidget);
   });
 
+  for (final (mode, complete, label) in [
+    (true, true, 'Demo price: EGP 80'),
+    (true, false, 'Add both addresses to see a demo sample.'),
+    (false, true, 'A live price is not available yet.'),
+  ]) {
+    testWidgets('Review price with demo=$mode and complete=$complete', (
+      tester,
+    ) async {
+      final previousMode = DemoData.isDemoMode;
+      DemoData.isDemoMode = mode;
+      addTearDown(() => DemoData.isDemoMode = previousMode);
+      final router = buildRouter();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      final draft = tester
+          .element(find.byType(BookingPickupScreen))
+          .read<BookingDraftProvider>();
+      draft.setPickup(const DeliveryStop(address: '12 Abbas St, Heliopolis'));
+      if (complete) {
+        draft.setDropoff(
+          const DeliveryStop(address: '4 Talaat Harb, Downtown'),
+        );
+      }
+      draft.setSpeed(DeliverySpeed.express);
+      router.push(AppRouter.bookingReview);
+      await tester.pumpAndSettle();
+
+      final price = find.text(label);
+      await tester.scrollUntilVisible(
+        price.hitTestable(),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(price, findsOneWidget);
+      if (mode && complete) {
+        expect(
+          find.text('Demo sample only. No payment will be taken.'),
+          findsOneWidget,
+        );
+      } else {
+        expect(find.textContaining('EGP'), findsNothing);
+      }
+      final confirm = find.widgetWithText(
+        ElevatedButton,
+        'Confirm booking (comes next)',
+      );
+      await tester.scrollUntilVisible(
+        confirm.hitTestable(),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.widget<ElevatedButton>(confirm).onPressed, isNull);
+    });
+  }
+
   testWidgets('the review step reads the draft from the provider', (
     tester,
   ) async {
