@@ -4,10 +4,8 @@
 /// Last step of the booking flow: everything the customer filled in,
 /// on one page, before anything is created.
 ///
-/// This screen only reads BookingDraftProvider. The price is not decided
-/// yet, so it says so plainly instead of showing a number, and the
-/// confirm button stays disabled until the price step and the order
-/// creation exist.
+/// The sample price is available only for complete demo drafts.
+/// Confirmation stays disabled; this screen never creates an order.
 /// ============================================================
 library;
 
@@ -15,8 +13,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/app_theme.dart';
+import '../../config/demo_data.dart';
 import '../../models/delivery_order.dart';
 import '../../providers/booking_draft_provider.dart';
+import '../../services/demo_booking_quote.dart';
+import '../../utils/currency.dart';
 
 class BookingReviewScreen extends StatelessWidget {
   const BookingReviewScreen({super.key});
@@ -26,6 +27,13 @@ class BookingReviewScreen extends StatelessWidget {
     final draft = context.watch<BookingDraftProvider>();
     final pickup = draft.pickup;
     final dropoff = draft.dropoff;
+    final isDemo = DemoData.isDemoMode;
+    final sample = demoBookingQuoteEgp(
+      isDemoMode: isDemo,
+      pickup: pickup,
+      dropoff: dropoff,
+      speed: draft.speed,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Review')),
@@ -63,19 +71,21 @@ class BookingReviewScreen extends StatelessWidget {
             const SizedBox(height: 10),
             _detailsCard(draft),
             const SizedBox(height: 10),
-            _priceCard(),
+            _priceCard(sample: sample, isDemo: isDemo),
             const SizedBox(height: 24),
             const ElevatedButton(
               onPressed: null,
               child: Text('Confirm booking (comes next)'),
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Demo mode: the booking stays on this device and no driver is '
-              'called.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
-            ),
+            if (isDemo) ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Demo mode: the booking stays on this device and no driver is '
+                'called.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+              ),
+            ],
           ],
         ),
       ),
@@ -192,23 +202,45 @@ class BookingReviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _priceCard() {
+  Widget _priceCard({required int? sample, required bool isDemo}) {
+    final message = sample != null
+        ? 'Demo sample only. No payment will be taken.'
+        : isDemo
+        ? 'Add both addresses to see a demo sample.'
+        : 'A live price is not available yet.';
     return _card(
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
+          const Icon(
             Icons.info_outline,
             size: 18,
             color: AppTheme.warningAmber,
           ),
-          SizedBox(width: 10),
+          const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              'The price is not decided yet. It will be worked out from the '
-              'distance, the parcel size and the speed, and shown here before '
-              'you confirm.',
-              style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (sample != null) ...[
+                  Text(
+                    'Demo price: ${formatEgp(sample)}',
+                    style: const TextStyle(
+                      color: AppTheme.textDark,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                Text(
+                  message,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textMuted,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
