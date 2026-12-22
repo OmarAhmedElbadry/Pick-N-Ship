@@ -17,6 +17,8 @@ import 'package:picknship/providers/auth_provider.dart';
 import 'package:picknship/providers/cart_provider.dart';
 import 'package:picknship/providers/order_provider.dart';
 import 'package:picknship/providers/shop_provider.dart';
+import 'package:picknship/services/delivery_repository.dart';
+import 'package:picknship/services/demo_booking_confirmation.dart';
 
 void main() {
   GoRouter buildRouter() => GoRouter(
@@ -406,6 +408,40 @@ void main() {
       expect(tester.widget<ElevatedButton>(confirm).onPressed, isNull);
     });
   }
+
+  testWidgets('the booking shell shares local confirmation across revisits', (
+    tester,
+  ) async {
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    final pickup = tester.element(find.byType(BookingPickupScreen));
+    final draft = pickup.read<BookingDraftProvider>()
+      ..setPickup(const DeliveryStop(address: 'Maadi'))
+      ..setDropoff(const DeliveryStop(address: 'Nasr City'));
+    final repository = pickup.read<InMemoryDeliveryRepository>();
+    final confirmation = pickup.read<DemoBookingConfirmation>();
+    router.push(AppRouter.bookingReview);
+    await tester.pumpAndSettle();
+
+    final review = tester.element(find.byType(BookingReviewScreen));
+    expect(review.read<BookingDraftProvider>(), same(draft));
+    expect(review.read<DemoBookingConfirmation>(), same(confirmation));
+    final saved = await confirmation.confirm(isDemoMode: true);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    router.push(AppRouter.bookingReview);
+    await tester.pumpAndSettle();
+    final revisited = tester.element(find.byType(BookingReviewScreen));
+    final again = await revisited.read<DemoBookingConfirmation>().confirm(
+      isDemoMode: true,
+    );
+    expect(again.id, saved.id);
+    expect(await repository.byCustomer(DemoData.demoUser.uid), [saved]);
+  });
 
   testWidgets('the review step reads the draft from the provider', (
     tester,
