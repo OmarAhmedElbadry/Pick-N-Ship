@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'demo_data.dart';
 import '../models/shop_model.dart';
 import '../providers/booking_draft_provider.dart';
 import '../screens/splash_screen.dart';
@@ -24,6 +25,8 @@ import '../screens/rider/rider_home_screen.dart';
 import '../screens/customer/order_tracking_screen.dart';
 import '../screens/admin/admin_dashboard.dart';
 import '../screens/profile_screen.dart';
+import '../services/delivery_repository.dart';
+import '../services/demo_booking_confirmation.dart';
 import '../widgets/customer_navigation_shell.dart';
 
 class AppRouter {
@@ -50,10 +53,23 @@ class AppRouter {
   static const bookingSpeed = '/booking/speed';
   static const bookingReview = '/booking/review';
 
-  // One in-memory draft is shared by all pages in the booking navigator.
+  // Keep the draft and offline confirmation together for one booking flow.
   static final ShellRoute bookingFlow = ShellRoute(
-    builder: (_, _, child) => ChangeNotifierProvider(
-      create: (_) => BookingDraftProvider(),
+    builder: (_, _, child) => MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => BookingDraftProvider()),
+        Provider<InMemoryDeliveryRepository>(
+          create: (_) => InMemoryDeliveryRepository(),
+          dispose: (_, repository) => repository.dispose(),
+        ),
+        Provider<DemoBookingConfirmation>(
+          create: (context) => DemoBookingConfirmation(
+            draft: context.read<BookingDraftProvider>(),
+            repository: context.read<InMemoryDeliveryRepository>(),
+            customerId: DemoData.demoUser.uid,
+          ),
+        ),
+      ],
       child: child,
     ),
     routes: [
