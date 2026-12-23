@@ -5,7 +5,7 @@
 /// on one page, before anything is created.
 ///
 /// The sample price is available only for complete demo drafts.
-/// Confirmation stays disabled; this screen never creates an order.
+/// A confirmed demo is saved in memory until the booking flow ends.
 /// ============================================================
 library;
 
@@ -16,23 +16,62 @@ import '../../config/app_theme.dart';
 import '../../config/demo_data.dart';
 import '../../models/delivery_order.dart';
 import '../../providers/booking_draft_provider.dart';
+import '../../services/delivery_repository.dart';
+import '../../services/demo_booking_confirmation.dart';
 import '../../services/demo_booking_quote.dart';
 import '../../utils/currency.dart';
 
-class BookingReviewScreen extends StatelessWidget {
+class BookingReviewScreen extends StatefulWidget {
   const BookingReviewScreen({super.key});
 
   @override
+  State<BookingReviewScreen> createState() => _BookingReviewScreenState();
+}
+
+class _BookingReviewScreenState extends State<BookingReviewScreen> {
+  Future<DeliveryOrder?>? _receipt;
+
+  @override
+  void initState() {
+    super.initState();
+    if (DemoData.isDemoMode) {
+      // Each booking shell has its own empty store and saves at most one record.
+      _receipt = context
+          .read<InMemoryDeliveryRepository>()
+          .byCustomer(DemoData.demoUser.uid)
+          .then((orders) => orders.firstOrNull);
+    }
+  }
+
+  void _confirm() {
+    setState(() {
+      _receipt = context.read<DemoBookingConfirmation>().confirm(
+        isDemoMode: DemoData.isDemoMode,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return FutureBuilder<DeliveryOrder?>(
+      future: _receipt,
+      builder: (context, receipt) => _review(context, receipt),
+    );
+  }
+
+  Widget _review(BuildContext context, AsyncSnapshot<DeliveryOrder?> receipt) {
     final draft = context.watch<BookingDraftProvider>();
-    final pickup = draft.pickup;
-    final dropoff = draft.dropoff;
     final isDemo = DemoData.isDemoMode;
+    final saved = isDemo ? receipt.data : null;
+    final waiting = receipt.connectionState == ConnectionState.waiting;
+    final pickup = saved?.pickup ?? draft.pickup;
+    final dropoff = saved?.dropoff ?? draft.dropoff;
+    final speed = saved?.speed ?? draft.speed;
     final sample = demoBookingQuoteEgp(
       isDemoMode: isDemo,
       pickup: pickup,
       dropoff: dropoff,
-      speed: draft.speed,
+      speed: speed,
     );
 
     return Scaffold(
@@ -50,9 +89,13 @@ class BookingReviewScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Nothing is created until you confirm.',
-              style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+            Text(
+              saved != null
+                  ? 'Saved in this demo session only. No payment or driver request.'
+                  : isDemo
+                  ? 'You can save a local demo record. No real booking is created.'
+                  : 'Live booking is not available yet.',
+              style: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
             ),
             const SizedBox(height: 18),
             _stopCard(
@@ -69,13 +112,30 @@ class BookingReviewScreen extends StatelessWidget {
               emptyHint: 'No drop-off address yet',
             ),
             const SizedBox(height: 10),
-            _detailsCard(draft),
+            _detailsCard(
+              size: saved?.packageSize ?? draft.packageSize,
+              description:
+                  saved?.packageDescription ?? draft.packageDescription,
+              speed: speed,
+              scheduledFor: saved == null
+                  ? draft.scheduledFor
+                  : saved.scheduledFor,
+            ),
             const SizedBox(height: 10),
             _priceCard(sample: sample, isDemo: isDemo),
             const SizedBox(height: 24),
-            const ElevatedButton(
-              onPressed: null,
-              child: Text('Confirm booking (comes next)'),
+            if (receipt.hasError && isDemo)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('Could not save the demo record. Try again.'),
+              ),
+            ElevatedButton(
+              onPressed: sample != null && !waiting && saved == null
+                  ? _confirm
+                  : null,
+              child: Text(
+                saved == null ? 'Confirm demo booking' : 'Demo booking saved',
+              ),
             ),
             if (isDemo) ...[
               const SizedBox(height: 12),
@@ -158,20 +218,24 @@ class BookingReviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _detailsCard(BookingDraftProvider draft) {
+  Widget _detailsCard({
+    required PackageSize size,
+    required String description,
+    required DeliverySpeed speed,
+    required DateTime? scheduledFor,
+  }) {
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _detailLine('Parcel', _sizeLabel(draft.packageSize)),
-          if (draft.packageDescription.isNotEmpty)
-            _detailLine('Inside', draft.packageDescription),
-          _detailLine('Speed', _speedLabel(draft.speed)),
+          _detailLine('Parcel', _sizeLabel(size)),
+          if (description.isNotEmpty) _detailLine('Inside', description),
+          _detailLine('Speed', _speedLabel(speed)),
           _detailLine(
             'When',
-            draft.scheduledFor == null
+            scheduledFor == null
                 ? 'As soon as a driver accepts'
-                : _dateLabel(draft.scheduledFor!),
+                : _dateLabel(scheduledFor),
           ),
         ],
       ),
