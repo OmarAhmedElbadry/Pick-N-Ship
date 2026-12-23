@@ -272,10 +272,7 @@ void main() {
     final router = GoRouter(
       initialLocation: AppRouter.home,
       routes: [
-        GoRoute(
-          path: AppRouter.home,
-          builder: (_, _) => const HomeScreen(),
-        ),
+        GoRoute(path: AppRouter.home, builder: (_, _) => const HomeScreen()),
         AppRouter.bookingFlow,
       ],
     );
@@ -398,18 +395,21 @@ void main() {
       }
       final confirm = find.widgetWithText(
         ElevatedButton,
-        'Confirm booking (comes next)',
+        'Confirm demo booking',
       );
       await tester.scrollUntilVisible(
         confirm.hitTestable(),
         100,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(tester.widget<ElevatedButton>(confirm).onPressed, isNull);
+      expect(
+        tester.widget<ElevatedButton>(confirm).onPressed,
+        mode && complete ? isNotNull : isNull,
+      );
     });
   }
 
-  testWidgets('the booking shell shares local confirmation across revisits', (
+  testWidgets('Review saves one demo record and shows it after a revisit', (
     tester,
   ) async {
     final router = buildRouter();
@@ -429,17 +429,35 @@ void main() {
     final review = tester.element(find.byType(BookingReviewScreen));
     expect(review.read<BookingDraftProvider>(), same(draft));
     expect(review.read<DemoBookingConfirmation>(), same(confirmation));
-    final saved = await confirmation.confirm(isDemoMode: true);
+    final button = find.widgetWithText(ElevatedButton, 'Confirm demo booking');
+    await tester.scrollUntilVisible(
+      button.hitTestable(),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Demo booking saved'), findsOneWidget);
+    final saved = (await repository.byCustomer(DemoData.demoUser.uid)).single;
 
     router.pop();
     await tester.pumpAndSettle();
+    draft.setDropoff(const DeliveryStop(address: 'Unsaved address'));
     router.push(AppRouter.bookingReview);
     await tester.pumpAndSettle();
-    final revisited = tester.element(find.byType(BookingReviewScreen));
-    final again = await revisited.read<DemoBookingConfirmation>().confirm(
-      isDemoMode: true,
+    expect(find.text('Nasr City'), findsOneWidget);
+    expect(find.text('Unsaved address'), findsNothing);
+    final savedButton = find.widgetWithText(
+      ElevatedButton,
+      'Demo booking saved',
     );
-    expect(again.id, saved.id);
+    await tester.scrollUntilVisible(
+      savedButton.hitTestable(),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(tester.widget<ElevatedButton>(savedButton).onPressed, isNull);
     expect(await repository.byCustomer(DemoData.demoUser.uid), [saved]);
   });
 
