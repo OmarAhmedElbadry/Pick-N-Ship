@@ -123,6 +123,11 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
             ),
             const SizedBox(height: 10),
             _priceCard(sample: sample, isDemo: isDemo),
+            const SizedBox(height: 8),
+            const Text(
+              'Delivery timing is not estimated.',
+              style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+            ),
             const SizedBox(height: 24),
             if (receipt.hasError && isDemo)
               const Padding(
@@ -232,10 +237,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
           if (description.isNotEmpty) _detailLine('Inside', description),
           _detailLine('Speed', _speedLabel(speed)),
           _detailLine(
-            'When',
-            scheduledFor == null
-                ? 'As soon as a driver accepts'
-                : _dateLabel(scheduledFor),
+            'Schedule',
+            scheduledFor == null ? 'Not scheduled' : _dateLabel(scheduledFor),
           ),
         ],
       ),
@@ -326,9 +329,9 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
   String _speedLabel(DeliverySpeed speed) {
     switch (speed) {
       case DeliverySpeed.standard:
-        return 'Standard, same day';
+        return 'Standard';
       case DeliverySpeed.express:
-        return 'Express, within 90 minutes';
+        return 'Express';
     }
   }
 
