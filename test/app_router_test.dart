@@ -231,7 +231,7 @@ void main() {
     expect(find.text('4 Talaat Harb, Downtown'), findsOneWidget);
     expect(find.text('Medium, up to 10 kg'), findsOneWidget);
     expect(find.text('Birthday gift'), findsOneWidget);
-    expect(find.text('Express, within 90 minutes'), findsOneWidget);
+    expect(find.text('Express'), findsOneWidget);
     expect(draft.speed, DeliverySpeed.express);
 
     await tester.pageBack();
@@ -266,7 +266,7 @@ void main() {
     expect(find.text('Send a parcel'), findsNothing);
   });
 
-  testWidgets('the home entry walks the whole booking flow to Review', (
+  testWidgets('the Home entry saves a demo booking through the full flow', (
     tester,
   ) async {
     final router = GoRouter(
@@ -346,7 +346,26 @@ void main() {
     expect(find.text('12 Abbas St, Heliopolis'), findsOneWidget);
     expect(find.text('4 Talaat Harb, Downtown'), findsOneWidget);
     expect(find.text('Small, up to 2 kg'), findsOneWidget);
-    expect(find.text('Standard, same day'), findsOneWidget);
+    expect(find.text('Standard'), findsOneWidget);
+
+    final confirm = find.widgetWithText(ElevatedButton, 'Confirm demo booking');
+    await tester.scrollUntilVisible(
+      confirm.hitTestable(),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Demo price: EGP 48'), findsOneWidget);
+    expect(find.text('Delivery timing is not estimated.'), findsOneWidget);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(find.text('Demo booking saved'), findsOneWidget);
+    final repository = tester
+        .element(find.byType(BookingReviewScreen))
+        .read<InMemoryDeliveryRepository>();
+    final record = (await repository.byCustomer(DemoData.demoUser.uid)).single;
+    expect(record.status, DeliveryStatus.draft);
+    expect(record.riderId, isNull);
+    expect(record.deliveryFee, 48);
   });
 
   for (final (mode, complete, label) in [
