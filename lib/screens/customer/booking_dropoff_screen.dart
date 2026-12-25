@@ -105,7 +105,7 @@ class _BookingDropoffScreenState extends State<BookingDropoffScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'The driver will call the number below when they arrive.',
+              'Recipient contact details are optional.',
               style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
             ),
             const SizedBox(height: 20),
