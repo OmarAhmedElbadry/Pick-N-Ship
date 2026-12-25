@@ -3,8 +3,7 @@
 /// ============================================================
 /// Fourth step of the courier booking flow: standard or express.
 ///
-/// Speed is one of the things the price will depend on, so the cards say
-/// what each one means in hours instead of leaving the customer to guess.
+/// Service tiers are shown without making a delivery time estimate.
 /// The choice is kept in BookingDraftProvider and a valid save moves on to
 /// the review step, which shows the whole booking before anything exists.
 /// ============================================================
@@ -62,7 +61,7 @@ class _BookingSpeedScreenState extends State<BookingSpeedScreen> {
           children: [
             if (draft.hasDropoff) _parcelSummary(draft),
             const Text(
-              'How fast should it get there?',
+              'Choose a service tier',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -71,21 +70,21 @@ class _BookingSpeedScreenState extends State<BookingSpeedScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'The price is shown on the review step before you confirm.',
+              'This preview does not estimate delivery times.',
               style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
             ),
             const SizedBox(height: 16),
             _speedCard(
               speed: DeliverySpeed.standard,
               title: 'Standard',
-              detail: 'Same day, within 3 to 5 hours',
+              detail: 'Regular service tier',
               icon: Icons.schedule_outlined,
             ),
             const SizedBox(height: 10),
             _speedCard(
               speed: DeliverySpeed.express,
               title: 'Express',
-              detail: 'Within 90 minutes, if a driver is nearby',
+              detail: 'Faster service tier',
               icon: Icons.bolt_outlined,
             ),
             const SizedBox(height: 24),
