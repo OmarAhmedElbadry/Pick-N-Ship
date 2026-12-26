@@ -2,6 +2,46 @@
 
 One entry per change. Newest first.
 
+## 2026-12-25
+
+- Speed no longer promises delivery times. The cards read "Regular service tier" and "Faster service tier", and the screen says it does not estimate times.
+- Drop-off no longer promises that the driver will call the recipient; the contact details are described as optional.
+- The Flutter suite passed 52/52, with no analyzer warnings or errors.
+
+## 2026-12-24
+
+- Removed the remaining delivery timing promises from Review; it now says timing is not estimated.
+- Added a widget test that walks from Home through the five steps to the saved demo record and checks there is exactly one local record at the demo amount, with no rider. The suite passed 52/52.
+
+## 2026-12-23
+
+- Review can now confirm an eligible demo booking. It shows the saved snapshot afterwards, and tapping again does not save a second record. A draft missing an address stays blocked.
+- Widget test covers the confirmation and the saved snapshot.
+
+## 2026-12-22
+
+- Scoped the draft, the in-memory store and the confirmation service to one booking flow in the shell route, so revisiting Review reuses the saved record instead of saving another.
+- Widget test covers the revisit.
+
+## 2026-12-21
+
+- Added `lib/services/demo_booking_confirmation.dart`: one confirmation per booking flow, saved through `InMemoryDeliveryRepository` only, as a draft with no rider, so a demo record can never enter a driver queue. The live repository is not accepted here.
+- Added `test/services/demo_booking_confirmation_test.dart`.
+
+## 2026-12-20
+
+- Review shows the demo amount once both addresses are set, labelled as a demo sample with no payment taken, and keeps the confirm button off without it.
+- Widget test covers the visible and hidden cases.
+
+## 2026-12-19
+
+- Added `lib/services/demo_booking_quote.dart`: the design's sample amounts (EGP 48 regular, EGP 80 faster) for a complete demo booking. They are not tariffs and do not measure distance or size; a live booking must ask the backend.
+- Added unit tests for the sample amounts and when they are unavailable.
+
+## 2026-12-18
+
+- The "Send a parcel" card on Home now shows only in demo mode, so a non-demo build has no entry into the offline flow. Widget test covers both cases.
+
 ## 2026-12-16
 
 - Added the "Send a parcel" demo card to customer Home. It opens Pickup without creating a delivery.
@@ -95,9 +135,12 @@ One entry per change. Newest first.
 - Stack stays as is: Flutter, Provider, go_router, Firebase, flutter_map.
 - Demo mode (`DEMO_MODE`, default true) uses bundled sample data. Anything that only works in demo mode is mock data and must stay labelled that way.
 - The courier side has its data model (`DeliveryOrder`) and a storage boundary (`DeliveryRepository`), with a tested in-memory demo implementation and an untested Firestore one. Firestore rules, config and their emulator tests are in place; nothing points at a real project.
-- The demo booking flow is reachable from Home and runs from Pickup through Review. Booking data lives in the in-memory draft; no booking is created and no driver is contacted.
+- The demo booking flow runs from Home through Pickup, Drop-off, Parcel, Speed and Review to a saved local demo record. The draft, the record and the sample amount are scoped to one booking flow and live in memory only.
+- Not started: live pricing, real orders, driver dispatch and tracking for a courier booking, payment, deployment.
 
 ## Next
 
-- Show a demo price on Review, then add a confirmation step that uses only the in-memory demo store. Keep production Firestore and deployment out of this flow.
+- A real quote from the backend, replacing the design's sample amounts, with the app showing only the estimate it was given.
+- Order tracking and delivery confirmation with a photo and a recipient code.
+- Driver screens for the courier flow: online status, requests, active delivery, earnings.
 - Align the theme palette with the reference screens.
