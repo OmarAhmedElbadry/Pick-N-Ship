@@ -2,6 +2,11 @@
 
 One entry per change. Newest first.
 
+## 2026-12-27
+
+- Added `docs/known_issues.md`: what is still missing at the Day 30 closeout, covering pricing, distance and timing, orders, the driver side, tracking, payments, auth, localisation, Firestore, release builds and the stack differences from the brief.
+- Final check on a fresh clone of main: 52/52 tests passed, 48 analyzer infos, no warnings or errors. The demo was run from Home through the saved record and the screens were inspected.
+
 ## 2026-12-25
 
 - Speed no longer promises delivery times. The cards read "Regular service tier" and "Faster service tier", and the screen says it does not estimate times.
